@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Login | Wirechat</title>
+    <link rel="stylesheet" href="/styles.css">
+
+<style id="wirechatWelcomePasswordStyles">
+    #wirechatWelcomeOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: linear-gradient(135deg, #171044, #4f35b8, #7763ed);
+        color: white;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .65s ease, visibility .65s ease;
+    }
+
+    #wirechatWelcomeOverlay.wirechat-welcome-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    #wirechatWelcomeOverlay img {
+        width: 112px;
+        height: 112px;
+        object-fit: contain;
+        animation: wirechatLogoPulse 1.5s ease-in-out infinite;
+    }
+
+    #wirechatWelcomeOverlay h1 {
+        margin: 0;
+        text-align: center;
+        font-size: clamp(24px, 5vw, 36px);
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    #wirechatWelcomeOverlay p {
+        margin: 0;
+        opacity: .85;
+        text-align: center;
+    }
+
+    .wirechat-welcome-loader {
+        width: 46px;
+        height: 46px;
+        border: 4px solid rgba(255,255,255,.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: wirechatLoaderSpin .8s linear infinite;
+    }
+
+    .wirechat-password-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .wirechat-password-wrap input {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+        padding-right: 52px !important;
+        box-sizing: border-box;
+    }
+
+    .wirechat-password-toggle {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font-size: 20px;
+    }
+
+    .wirechat-password-toggle:focus-visible {
+        outline: 2px solid #65d2ed;
+        outline-offset: 2px;
+    }
+
+    @keyframes wirechatLogoPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.07); }
+    }
+
+    @keyframes wirechatLoaderSpin {
+        to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #wirechatWelcomeOverlay img,
+        .wirechat-welcome-loader {
+            animation: none;
+        }
+    }
+</style>
+
+</head>
+<body>
+    <main class="page-shell">
+        <a class="brand" href="/">
+            <img src="/wirechat-logo.svg" alt="Wirechat logo">
+            <span>WIRECHAT</span>
+        </a>
+
+        <section class="auth-layout">
+            <div class="hero-copy">
+                <span class="eyebrow">PRIVATE. SIMPLE. CONNECTED.</span>
+                <h1>Your conversations.<br><span>Your space.</span></h1>
+                <p>Welcome back to Wirechat. Sign in securely and continue your conversations with the people who matter.</p>
+                <ul class="feature-list">
+                    <li><span class="feature-icon">✓</span> Simple, secure sign-in</li>
+                    <li><span class="feature-icon">↗</span> Direct messaging with your contacts</li>
+                    <li><span class="feature-icon">◉</span> Your conversations in one place</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Welcome back</h2>
+                <p class="card-description">Enter your account details to continue.</p>
+
+                <div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="phone">Phone number</label>
+                        <input id="phone" name="phone_num" type="tel"
+                               placeholder="+2348012345678" autocomplete="tel"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password" required>
+                    </div>
+
+                    <button class="primary-button" id="loginButton" type="submit">
+                        Secure Log In
+                    </button>
+                </form>
+
+                <div class="form-links">
+                    <a href="/forgot-password">Forgot password?</a>
+                    <a href="/register">Create account</a>
+                </div>
+
+                <p class="form-footer">By continuing, you agree to use Wirechat responsibly and keep your sign-in details private.</p>
+            </div>
+        </section>
+
+        <footer class="page-footer">© <span id="year"></span> Wirechat. Stay connected.</footer>
+    </main>
+
+    <script src="/js/login.js"></script>
+
+<script id="wirechatWelcomePasswordScript">
+document.addEventListener("DOMContentLoaded", function () {
+    // Show the welcome screen before revealing the login page.
+    const overlay = document.createElement("div");
+    overlay.id = "wirechatWelcomeOverlay";
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-label", "Welcome to Wirechat");
+
+    const logo = document.createElement("img");
+    logo.src = "/wirechat-logo.svg";
+    logo.alt = "Wirechat logo";
+
+    // Fall back gracefully if the logo file cannot load.
+    logo.addEventListener("error", function () {
+        logo.style.display = "none";
+    });
+
+    const title = document.createElement("h1");
+    title.textContent = "WELCOME TO WIRECHAT";
+
+    const subtitle = document.createElement("p");
+    subtitle.textContent = "Your conversations, connected.";
+
+    const loader = document.createElement("div");
+    loader.className = "wirechat-welcome-loader";
+    loader.setAttribute("aria-hidden", "true");
+
+    overlay.append(logo, title, subtitle, loader);
+    document.body.appendChild(overlay);
+
+    window.setTimeout(function () {
+        overlay.classList.add("wirechat-welcome-hidden");
+        window.setTimeout(function () {
+            overlay.remove();
+        }, 700);
+    }, 5000);
+
+    // Add a show/hide button to the existing login password field.
+    const password = document.getElementById("password");
+
+    if (password && !password.parentElement.classList.contains("wirechat-password-wrap")) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "wirechat-password-wrap";
+
+        password.parentNode.insertBefore(wrapper, password);
+        wrapper.appendChild(password);
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "wirechat-password-toggle";
+        toggle.textContent = "👁";
+        toggle.setAttribute("aria-label", "Show password");
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.title = "Show password";
+
+        toggle.addEventListener("click", function () {
+            const show = password.type === "password";
+            password.type = show ? "text" : "password";
+            toggle.textContent = show ? "🙈" : "👁";
+            toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+            toggle.setAttribute("aria-pressed", String(show));
+            toggle.title = show ? "Hide password" : "Show password";
+        });
+
+        wrapper.appendChild(toggle);
+    }
+});
+</script>
+
+</body>
+</html>

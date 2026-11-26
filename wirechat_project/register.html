@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Create Account | Wirechat</title>
+    <link rel="stylesheet" href="/styles.css">
+
+<style id="wirechat-register-password-toggle-styles">
+    .wirechat-register-password-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .wirechat-register-password-wrap input {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+        padding-right: 52px !important;
+        box-sizing: border-box;
+    }
+
+    .wirechat-register-password-toggle {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #5145e5;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .wirechat-register-password-toggle:hover {
+        background: #f0efff;
+    }
+
+    .wirechat-register-password-toggle:focus-visible {
+        outline: 2px solid #5145e5;
+        outline-offset: 2px;
+    }
+</style>
+
+</head>
+<body>
+    <main class="page-shell">
+        <a class="brand" href="/">
+            <img src="/wirechat-logo.svg" alt="Wirechat logo">
+            <span>WIRECHAT</span>
+        </a>
+
+        <section class="auth-layout">
+            <div class="hero-copy">
+                <span class="eyebrow">YOUR SPACE TO CONNECT</span>
+                <h1>Start your<br><span>conversation.</span></h1>
+                <p>Create your Wirechat account and connect with people through simple, direct messaging.</p>
+                <ul class="feature-list">
+                    <li><span class="feature-icon">✓</span> Quick account registration</li>
+                    <li><span class="feature-icon">✉</span> Email verification</li>
+                    <li><span class="feature-icon">↗</span> Direct messaging with contacts</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Create an account</h2>
+                <p class="card-description">Enter your details to get started.</p>
+
+                <div id="registerMessage" class="message"
+                     role="status" aria-live="polite"></div>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="name">Full name</label>
+                        <input id="name" name="name" type="text"
+                               placeholder="Enter your full name"
+                               autocomplete="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone number</label>
+                        <input id="phone" name="phone_num" type="tel"
+                               placeholder="+2348012345678"
+                               autocomplete="tel" required>
+                        <small>Include your country code, such as +234.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input id="email" name="email" type="email"
+                               placeholder="you@example.com"
+                               autocomplete="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password"
+                               placeholder="At least 8 characters"
+                               autocomplete="new-password"
+                               minlength="8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm password</label>
+                        <input id="confirmPassword" name="confirm_password"
+                               type="password" placeholder="Enter password again"
+                               autocomplete="new-password" minlength="8" required>
+                    </div>
+
+                    <button class="primary-button" id="registerButton" type="submit">
+                        Create Account
+                    </button>
+                </form>
+
+                <p class="form-footer">
+                    Already have an account? <a href="/">Log in</a>
+                </p>
+            </div>
+        </section>
+
+        <footer class="page-footer">© <span id="year"></span> Wirechat. Stay connected.</footer>
+    </main>
+
+    <script src="/js/register.js"></script>
+
+<script id="wirechat-register-password-toggle">
+document.addEventListener("DOMContentLoaded", function () {
+    function addPasswordToggle(inputId, label) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "wirechat-register-password-wrap";
+
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "wirechat-register-password-toggle";
+        button.textContent = "👁";
+        button.setAttribute("aria-label", "Show " + label);
+        button.setAttribute("aria-pressed", "false");
+        button.title = "Show " + label;
+
+        button.addEventListener("click", function () {
+            const show = input.type === "password";
+
+            input.type = show ? "text" : "password";
+            button.textContent = show ? "🙈" : "👁";
+            button.setAttribute(
+                "aria-label",
+                (show ? "Hide " : "Show ") + label
+            );
+            button.setAttribute("aria-pressed", String(show));
+            button.title = (show ? "Hide " : "Show ") + label;
+        });
+
+        wrapper.appendChild(button);
+    }
+
+    addPasswordToggle("password", "password");
+    addPasswordToggle("confirmPassword", "confirm password");
+});
+</script>
+
+</body>
+</html>

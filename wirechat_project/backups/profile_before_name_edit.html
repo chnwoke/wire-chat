@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Wirechat</title>
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        .profile-page {
+            width: min(680px, 92%);
+            margin: 45px auto;
+        }
+
+        .profile-card {
+            padding: 28px;
+            border-radius: 22px;
+            background: rgba(255,255,255,.96);
+            box-shadow: 0 15px 45px rgba(30,20,70,.12);
+        }
+
+        .profile-top {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .profile-avatar {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 14px;
+            border: 4px solid #e8e3ff;
+            background: #f1efff;
+        }
+
+        .profile-name {
+            margin: 8px 0 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-phone {
+            color: #777;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-field {
+            margin: 20px 0;
+        }
+
+        .profile-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .profile-field input,
+        .profile-field textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd8f0;
+            border-radius: 12px;
+            font: inherit;
+        }
+
+        .profile-field textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .profile-actions button,
+        .profile-actions a {
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .profile-status {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 10px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-status.show {
+            display: block;
+        }
+
+        .profile-status.error {
+            background: #fff0f0;
+            color: #a32121;
+        }
+
+        .profile-status.success {
+            background: #eafaf0;
+            color: #176b39;
+        }
+
+        .profile-hint {
+            color: #777;
+            font-size: .88rem;
+            margin-top: 7px;
+        }
+
+        @media (max-width: 480px) {
+            .profile-page {
+                margin: 20px auto;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="profile-page">
+        <section class="profile-card">
+            <div class="profile-top">
+                <img
+                    id="profilePicture"
+                    class="profile-avatar"
+                    src="/wirechat-logo.svg"
+                    alt="Profile picture"
+                >
+                <h1 class="profile-name" id="profileName">My Profile</h1>
+                <div class="profile-phone" id="profilePhone"></div>
+            </div>
+
+            <form id="profileForm">
+                <div class="profile-field">
+                    <label for="pictureInput">Profile picture</label>
+                    <input
+                        id="pictureInput"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+                    <div class="profile-hint">
+                        JPEG, PNG or WebP. Maximum size: 3 MB.
+                    </div>
+                </div>
+
+                <div class="profile-field">
+                    <label for="profileEmail">Email address</label>
+                    <input id="profileEmail" type="email" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="profileBio">About me</label>
+                    <textarea
+                        id="profileBio"
+                        maxlength="300"
+                        placeholder="Tell people a little about yourself..."
+                    ></textarea>
+                    <div class="profile-hint">
+                        <span id="bioCount">0</span>/300 characters
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button id="saveProfileButton" type="submit">
+                        Save Changes
+                    </button>
+                    <a class="button" href="/chat">Back to Chat</a>
+                </div>
+
+                <div id="profileStatus" class="profile-status" role="status"></div>
+            </form>
+        </section>
+    </main>
+
+    <script src="/js/profile.js"></script>
+</body>
+</html>

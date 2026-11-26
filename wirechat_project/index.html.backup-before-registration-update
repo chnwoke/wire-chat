@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wirechat Secure</title>
+
+<style>
+
+:root {
+    color-scheme: dark;
+    --bg: #080f1d;
+    --surface: #111c2e;
+    --surface-light: #17263b;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --teal: #14b8a6;
+    --teal-dark: #0f766e;
+    --blue: #38bdf8;
+    --danger: #fb7185;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px 18px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                 BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(20, 184, 166, .15), transparent 38%),
+        radial-gradient(ellipse at 100% 100%, rgba(56, 189, 248, .10), transparent 35%),
+        var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: rgba(17, 28, 46, .94);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .38);
+    backdrop-filter: blur(18px);
+}
+
+.header {
+    position: relative;
+    overflow: hidden;
+    padding: 30px 34px;
+    text-align: left;
+    background: linear-gradient(120deg, #0f766e 0%, #115e59 48%, #12324b 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.header::after {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    right: -50px;
+    top: -100px;
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 50%;
+    box-shadow: 0 0 0 25px rgba(255, 255, 255, .035),
+                0 0 0 50px rgba(255, 255, 255, .025);
+    pointer-events: none;
+}
+
+.header h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -1.3px;
+}
+
+.header p {
+    position: relative;
+    z-index: 1;
+    margin: 5px 0 0;
+    color: #d1fae5;
+    font-size: 14px;
+    letter-spacing: .5px;
+}
+
+.content {
+    padding: clamp(20px, 4vw, 38px);
+}
+
+h2, h3 {
+    color: var(--text);
+    letter-spacing: -.4px;
+}
+
+h2 {
+    margin: 0 0 22px;
+    font-size: 24px;
+}
+
+h3 {
+    margin: 0 0 15px;
+    font-size: 18px;
+}
+
+p {
+    color: var(--muted);
+}
+
+label {
+    display: block;
+    margin: 17px 0 7px;
+    color: #dbe7f5;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #33445d;
+    border-radius: 12px;
+    outline: none;
+    background: #0b1525;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+input::placeholder {
+    color: #718198;
+}
+
+input:focus {
+    border-color: var(--teal);
+    background: #0e1b2d;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, .13);
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 15px;
+}
+
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 14px;
+    padding: 12px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #14b8a6, #0f9488);
+    color: #042f2e;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .18s, filter .18s, border-color .18s;
+}
+
+button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(56, 189, 248, .65);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+button.secondary {
+    border-color: #334a65;
+    background: #1b2b41;
+    color: #e2e8f0;
+}
+
+button.secondary:hover {
+    background: #263b55;
+}
+
+button.danger {
+    border-color: rgba(251, 113, 133, .25);
+    background: rgba(190, 24, 93, .13);
+    color: #fda4af;
+}
+
+button.danger:hover {
+    background: rgba(190, 24, 93, .24);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.message {
+    display: none;
+    margin: 16px 0;
+    padding: 13px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    display: block;
+    border-color: rgba(52, 211, 153, .25);
+    background: rgba(16, 185, 129, .12);
+    color: #a7f3d0;
+}
+
+.error {
+    display: block;
+    border-color: rgba(251, 113, 133, .25);
+    background: rgba(244, 63, 94, .12);
+    color: #fecdd3;
+}
+
+.info {
+    display: block;
+    border-color: rgba(56, 189, 248, .25);
+    background: rgba(14, 165, 233, .12);
+    color: #bae6fd;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 13px;
+}
+
+.checkbox-container input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--teal);
+}
+
+.checkbox-container label {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+#otpSection {
+    margin-top: 24px;
+    padding: 22px;
+    border: 1px solid rgba(20, 184, 166, .25);
+    border-radius: 16px;
+    background: rgba(20, 184, 166, .055);
+}
+
+#otpSection h3 {
+    margin-bottom: 6px;
+}
+
+#otpInput {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: 8px;
+}
+
+.user-info {
+    margin-bottom: 22px;
+    padding: 18px;
+    border: 1px solid rgba(20, 184, 166, .22);
+    border-radius: 15px;
+    background: linear-gradient(120deg, rgba(20, 184, 166, .10), rgba(56, 189, 248, .05));
+    color: #dbeafe;
+    overflow-wrap: anywhere;
+}
+
+.user-info strong {
+    color: #99f6e4;
+}
+
+.friend-box {
+    margin-top: 22px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: rgba(7, 15, 29, .48);
+}
+
+.friend-box h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 360px;
+    margin-top: 17px;
+    padding: 17px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background:
+        radial-gradient(ellipse at top, rgba(20, 184, 166, .045), transparent 65%),
+        #091322;
+    scrollbar-color: #33445d transparent;
+}
+
+.chat-message {
+    width: fit-content;
+    max-width: 82%;
+    margin: 0;
+    padding: 11px 14px;
+    border-radius: 15px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.chat-message strong {
+    display: inline-block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    font-weight: 750;
+    opacity: .8;
+}
+
+.sent {
+    align-self: flex-end;
+    border: 1px solid rgba(20, 184, 166, .18);
+    border-bottom-right-radius: 5px;
+    background: linear-gradient(135deg, #115e59, #0f766e);
+    color: #f0fdfa;
+}
+
+.received {
+    align-self: flex-start;
+    border: 1px solid #293a50;
+    border-bottom-left-radius: 5px;
+    background: #17263a;
+    color: #e2e8f0;
+}
+
+.chat-input {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.chat-input input {
+    flex: 1;
+}
+
+.chat-input button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 95px;
+    margin-top: 0;
+}
+
+.status {
+    margin-top: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.online {
+    border-color: rgba(52, 211, 153, .25);
+    background: rgba(16, 185, 129, .10);
+    color: #a7f3d0;
+}
+
+.offline {
+    border-color: rgba(251, 113, 133, .2);
+    background: rgba(244, 63, 94, .08);
+    color: #fda4af;
+}
+
+#logoutBtn {
+    margin-top: 24px;
+}
+
+@media (min-width: 760px) {
+    #authSection {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        border-radius: 18px;
+    }
+
+    .header {
+        padding: 24px 22px;
+    }
+
+    .content {
+        padding: 20px 15px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    .friend-box {
+        padding: 16px;
+    }
+
+    .chat-box {
+        height: 320px;
+        padding: 12px;
+    }
+
+    .chat-message {
+        max-width: 92%;
+    }
+
+    .chat-input {
+        gap: 7px;
+    }
+
+    .chat-input button {
+        min-width: 76px;
+        padding: 10px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+
+
+/* Wirechat welcome screen */
+#welcomeScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    background: #07111f;
+    color: white;
+    font-family: Arial, sans-serif;
+    transition: opacity .6s ease, visibility .6s ease;
+}
+#welcomeScreen.welcome-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+#welcomeScreen img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+#welcomeScreen h2 {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+}
+#welcomeScreen p {
+    margin: 0;
+    color: #32d6c5;
+    letter-spacing: 4px;
+    font-size: 13px;
+}
+.header .brand-logo {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="welcomeScreen">
+    <img src="wirechat-logo.svg" alt="Wirechat logo">
+    <h2>Welcome to Wirechat</h2>
+    <p>SECURE MESSAGING</p>
+</div>
+
+
+<div class="container">
+
+<div class="header">
+    <h1><img class="brand-logo" src="wirechat-logo.svg" alt="Wirechat logo"> Wirechat</h1>
+    <p>Secure Messaging</p>
+</div>
+
+<div class="content">
+
+    <!-- AUTHENTICATION -->
+    <div id="authSection" class="auth-section">
+
+        <h2>🔐 Authentication</h2>
+
+        <div id="authMessage" class="message"></div>
+
+        <label for="phone">Phone Number</label>
+        <input
+            type="text"
+            id="phone"
+            placeholder="+2348012345678"
+            autocomplete="tel"
+        >
+
+        <label for="password">Password</label>
+        <div class="password-box">
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter password"
+            >
+        </div>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="password-box">
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Confirm password"
+            >
+        </div>
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="showPasswords">
+            <label for="showPasswords">Show Passwords</label>
+        </div>
+
+        <label for="name">Registration Name</label>
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter your name"
+        >
+
+        <button id="registerBtn">
+            Create New Account
+        </button>
+
+        <button id="loginBtn" class="secondary">
+            Secure Log In
+        </button>
+
+    </div>
+<!-- OTP VERIFICATION SECTION -->
+<div id="otpSection" class="hidden">
+
+    <h3>📱 Verify Your Phone</h3>
+
+    <p>
+        Enter the 6-digit verification code sent to your phone.
+    </p>
+
+    <input
+        type="text"
+        id="otpInput"
+        placeholder="Enter 6-digit OTP"
+        maxlength="6"
+        inputmode="numeric"
+    >
+
+    <button id="verifyOtpBtn">
+        Verify Phone
+    </button>
+
+</div>
+
+    <!-- CHAT SECTION -->
+    <div id="chatSection" class="chat-section hidden">
+
+        <h2>💬 Wirechat</h2>
+
+        <div class="user-info">
+            <strong>Logged in as:</strong>
+            <span id="userName"></span>
+            <br>
+            <strong>Phone:</strong>
+            <span id="userPhone"></span>
+        </div>
+
+        <div id="chatMessage" class="message"></div>
+
+        <div class="friend-box">
+
+            <h3>👤 Add Friend</h3>
+
+            <input
+                type="text"
+                id="friendPhone"
+                placeholder="+2348012345678"
+            >
+
+            <button id="addFriendBtn">
+                Add Friend
+            </button>
+
+        </div>
+
+        <div class="friend-box">
+
+            <h3>💬 Chat</h3>
+
+            <input
+                type="text"
+                id="chatFriendPhone"
+                placeholder="Friend's phone number"
+            >
+
+            <button id="loadHistoryBtn" class="secondary">
+                Load Chat
+            </button>
+
+            <div id="connectionStatus" class="status offline">
+                🔴 Disconnected
+            </div>
+
+            <div id="chatBox" class="chat-box"></div>
+
+            <div class="chat-input">
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Type a message..."
+                >
+
+                <button id="sendBtn">
+                    Send
+                </button>
+            </div>
+
+        </div>
+
+        <button id="logoutBtn" class="danger">
+            Log Out
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+    // FastAPI backend
+    const BACKEND_URL = "http://127.0.0.1:8000";
+
+    // FastAPI WebSocket
+    const WS_URL = "ws://127.0.0.1:8000";
+
+
+    let myPhoneNumber = "";
+    let myName = "";
+    let websocket = null;
+    let currentFriend = "";
+
+
+    // --------------------------------------------------
+    // SHOW MESSAGE
+    // --------------------------------------------------
+
+    function showMessage(element, message, type) {
+
+        element.textContent = message;
+        element.className = "message " + type;
+        element.style.display = "block";
+
+    }
+
+
+    // --------------------------------------------------
+    // SHOW / HIDE PASSWORDS
+    // --------------------------------------------------
+
+    document.getElementById("showPasswords").addEventListener("change", function () {
+
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+
+        if (this.checked) {
+
+            password.type = "text";
+            confirmPassword.type = "text";
+
+        } else {
+
+            password.type = "password";
+            confirmPassword.type = "password";
+
+        }
+
+    });
+
+
+    // --------------------------------------------------
+    // REGISTER
+    // --------------------------------------------------
+
+    async function register() {
+
+        const name = document.getElementById("name").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        const messageBox = document.getElementById("authMessage");
+
+        if (!name || !phone || !password || !confirmPassword) {
+
+            showMessage(
+                messageBox,
+                "Please fill in all fields.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (password !== confirmPassword) {
+
+            showMessage(
+                messageBox,
+                "Passwords do not match.",
+                "error"
+            );
+
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `${BACKEND_URL}/register`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name: name,
+                        phone_num: phone,
+                        password: password,
+                        confirm_password: confirmPassword
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                showMessage(
+                    messageBox,
+                    data.detail || "Registration failed.",
+                    "error"
+                );
+
+                return;
+            }
+
+           showMessage(
+    messageBox,
+    data.message || "Account created. Enter the OTP sent to your phone.",
+    "success"
+);
+
+// Save phone number for OTP verification
+myPhoneNumber = phone;
+
+// Clear passwords
+document.getElementById("password").value = "";
+document.getElementById("confirmPassword").value = "";
+
+// Show OTP section
+document.getElementById("otpSection")
+    .classList.remove("hidden");
+
+// Hide registration buttons
+document.getElementById("registerBtn")
+    .classList.add("hidden");
+
+document.getElementById("loginBtn")
+    .classList.add("hidden");
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                messageBox,
+                "Cannot connect to FastAPI server.",
+                "error"
+            );
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // LOGIN
+    // --------------------------------------------------
+
+    async function login() {
+
+        const phone = document.getElementById("phone").value.trim();
+        const password = document.getElementById("password").value;
+
+        const messageBox = document.getElementById("authMessage");
+
+        if (!phone || !password) {
+
+            showMessage(
+                messageBox,
+                "Enter your phone number and password.",
+                "error"
+            );
+
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `${BACKEND_URL}/login`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        phone_num: phone,
+                        password: password
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                showMessage(
+                    messageBox,
+                    data.detail || "Login failed.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            // Save logged-in user information
+            myPhoneNumber = data.phone;
+            myName = data.name;
+
+
+            // Show user information
+            document.getElementById("userName").textContent = myName;
+            document.getElementById("userPhone").textContent =
+                myPhoneNumber;
+
+
+            // Hide authentication
+            document.getElementById("authSection")
+                .classList.add("hidden");
+
+
+            // Show chat
+            document.getElementById("chatSection")
+                .classList.remove("hidden");
+
+
+            // Connect WebSocket
+            connectWebSocket();
+
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                messageBox,
+                "Cannot connect to FastAPI server.",
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // WEBSOCKET CONNECTION
+    // --------------------------------------------------
+
+    function connectWebSocket() {
+
+        if (!myPhoneNumber) {
+            return;
+        }
+
+        try {
+
+            websocket = new WebSocket(
+                `${WS_URL}/ws/${encodeURIComponent(myPhoneNumber)}`
+            );
+
+
+            websocket.onopen = function () {
+
+                const status =
+                    document.getElementById("connectionStatus");
+
+                status.textContent = "🟢 Connected";
+                status.className = "status online";
+
+            };
+
+
+            websocket.onmessage = function (event) {
+
+                try {
+
+                    const data = JSON.parse(event.data);
+
+                    if (data.sender && data.message) {
+
+                        displayMessage(
+                            data.sender,
+                            data.message,
+                            false
+                        );
+
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        "WebSocket message error:",
+                        error
+                    );
+
+                }
+
+            };
+
+
+            websocket.onclose = function () {
+
+                const status =
+                    document.getElementById("connectionStatus");
+
+                status.textContent = "🔴 Disconnected";
+                status.className = "status offline";
+
+            };
+
+
+            websocket.onerror = function (error) {
+
+                console.error(
+                    "WebSocket error:",
+                    error
+                );
+
+            };
+
+        } catch (error) {
+
+            console.error(
+                "WebSocket connection error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // ADD FRIEND
+    // --------------------------------------------------
+
+    async function addFriend() {
+
+        const friendPhone =
+            document.getElementById("friendPhone")
+            .value.trim();
+
+        const messageBox =
+            document.getElementById("chatMessage");
+
+
+        if (!friendPhone) {
+
+            showMessage(
+                messageBox,
+                "Enter your friend's phone number.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        if (!myPhoneNumber) {
+
+            showMessage(
+                messageBox,
+                "Please log in first.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        try {
+
+            const response = await fetch(
+                `${BACKEND_URL}/add-friend`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        my_phone: myPhoneNumber,
+                        friend_phone: friendPhone
+                    })
+                }
+            );
+
+
+            const data = await response.json();
+
+
+            if (!response.ok) {
+
+                showMessage(
+                    messageBox,
+                    data.detail || "Could not add friend.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            showMessage(
+                messageBox,
+                data.message || "Friend added successfully.",
+                "success"
+            );
+
+
+            document.getElementById("friendPhone").value = "";
+
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                messageBox,
+                "Cannot connect to FastAPI server.",
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // LOAD CHAT HISTORY
+    // --------------------------------------------------
+
+    async function loadChatHistory() {
+
+        const friendPhone =
+            document.getElementById("chatFriendPhone")
+            .value.trim();
+
+        const chatBox =
+            document.getElementById("chatBox");
+
+
+        if (!friendPhone) {
+
+            showMessage(
+                document.getElementById("chatMessage"),
+                "Enter your friend's phone number.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        if (!myPhoneNumber) {
+
+            return;
+        }
+
+
+        currentFriend = friendPhone;
+
+
+        try {
+
+            const response = await fetch(
+                `${BACKEND_URL}/chat-history` +
+                `?my_phone=${encodeURIComponent(myPhoneNumber)}` +
+                `&friend_phone=${encodeURIComponent(friendPhone)}`
+            );
+
+
+            const data = await response.json();
+
+
+            if (!response.ok) {
+
+                showMessage(
+                    document.getElementById("chatMessage"),
+                    data.detail || "Could not load chat.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            chatBox.innerHTML = "";
+
+
+            if (Array.isArray(data.messages)) {
+
+                data.messages.forEach(function (message) {
+
+                    const isMine =
+                        message.sender === myPhoneNumber;
+
+                    displayMessage(
+                        message.sender,
+                        message.message,
+                        isMine
+                    );
+
+                });
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                document.getElementById("chatMessage"),
+                "Cannot connect to FastAPI server.",
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // DISPLAY MESSAGE
+    // --------------------------------------------------
+
+    function displayMessage(sender, message, isMine) {
+
+        const chatBox =
+            document.getElementById("chatBox");
+
+
+        const messageDiv =
+            document.createElement("div");
+
+        messageDiv.className =
+            "chat-message " +
+            (isMine ? "sent" : "received");
+
+
+        messageDiv.innerHTML =
+            `<strong>${escapeHtml(sender)}</strong><br>` +
+            `${escapeHtml(message)}`;
+
+
+        chatBox.appendChild(messageDiv);
+
+
+        chatBox.scrollTop =
+            chatBox.scrollHeight;
+
+    }
+
+
+    // --------------------------------------------------
+    // SEND MESSAGE
+    // --------------------------------------------------
+
+    function sendMessage() {
+
+        const input =
+            document.getElementById("messageInput");
+
+        const message =
+            input.value.trim();
+
+
+        if (!message) {
+            return;
+        }
+
+
+        if (!websocket ||
+            websocket.readyState !== WebSocket.OPEN) {
+
+            showMessage(
+                document.getElementById("chatMessage"),
+                "WebSocket is not connected.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        if (!currentFriend) {
+
+            showMessage(
+                document.getElementById("chatMessage"),
+                "Load a chat first.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        const messageData = {
+
+            receiver: currentFriend,
+
+            message: message
+
+        };
+
+
+        websocket.send(
+            JSON.stringify(messageData)
+        );
+
+
+        displayMessage(
+            myPhoneNumber,
+            message,
+            true
+        );
+
+
+        input.value = "";
+
+    }
+
+
+    // --------------------------------------------------
+    // ESCAPE HTML
+    // --------------------------------------------------
+
+    function escapeHtml(text) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent = text;
+
+        return div.innerHTML;
+
+    }
+
+
+    // --------------------------------------------------
+    // LOGOUT
+    // --------------------------------------------------
+
+    function logout() {
+
+        if (websocket) {
+
+            websocket.close();
+
+            websocket = null;
+
+        }
+
+
+        myPhoneNumber = "";
+        myName = "";
+        currentFriend = "";
+
+
+        document.getElementById("chatSection")
+            .classList.add("hidden");
+
+
+        document.getElementById("authSection")
+            .classList.remove("hidden");
+
+
+        document.getElementById("phone").value = "";
+        document.getElementById("password").value = "";
+        document.getElementById("confirmPassword").value = "";
+        document.getElementById("name").value = "";
+
+        document.getElementById("chatBox").innerHTML = "";
+
+    }
+
+
+    // --------------------------------------------------
+    // BUTTON EVENTS
+    // --------------------------------------------------
+
+    document.getElementById("registerBtn")
+        .addEventListener("click", register);
+
+
+    document.getElementById("loginBtn")
+        .addEventListener("click", login);
+
+
+    document.getElementById("addFriendBtn")
+        .addEventListener("click", addFriend);
+
+
+    document.getElementById("loadHistoryBtn")
+        .addEventListener("click", loadChatHistory);
+
+
+    document.getElementById("sendBtn")
+        .addEventListener("click", sendMessage);
+
+
+    document.getElementById("logoutBtn")
+        .addEventListener("click", logout);
+
+
+    // Allow Enter key to send messages
+    document.getElementById("messageInput")
+        .addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+
+                sendMessage();
+
+            }
+
+        });
+
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function wirechatWelcomeTimer() {
+    const screen = document.getElementById("welcomeScreen");
+    if (!screen) return;
+
+    window.setTimeout(function () {
+        screen.classList.add("welcome-hidden");
+        window.setTimeout(function () {
+            screen.remove();
+        }, 700);
+    }, 5000);
+});
+</script>
+
+</body>
+</html>
