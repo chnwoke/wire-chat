@@ -721,14 +721,15 @@ button.danger:hover {
 <script>
 
     // FastAPI backend
-    const BACKEND_URL = "http://127.0.0.1:8000";
+    const BACKEND_URL = window.location.origin;
 
     // FastAPI WebSocket
-    const WS_URL = `ws://${window.location.host}`;
+    const WS_URL = `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`;
 
 
     let myPhoneNumber = "";
     let myName = "";
+    let authToken = "";
     let websocket = null;
     let currentFriend = "";
 
@@ -1039,14 +1040,14 @@ document.getElementById("loginBtn")
 
     function connectWebSocket() {
 
-        if (!myPhoneNumber) {
+        if (!myPhoneNumber || !authToken) {
             return;
         }
 
         try {
 
             websocket = new WebSocket(
-                `${WS_URL}/ws/${encodeURIComponent(myPhoneNumber)}`
+                `${WS_URL}/ws/${encodeURIComponent(myPhoneNumber)}?token=${encodeURIComponent(authToken)}`
             );
 
 
@@ -1570,39 +1571,46 @@ async function loadChatHistory() {
     // LOGOUT
     // --------------------------------------------------
 
-    function logout() {
+    async function logout() {
 
-        if (websocket) {
+        const token = authToken;
 
-            websocket.close();
-
-            websocket = null;
-
+        try {
+            if (token) {
+                await fetch(`${BACKEND_URL}/logout`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+            }
+        } catch (error) {
+            console.error("Logout request failed:", error);
         }
 
+        if (websocket) {
+            websocket.close();
+            websocket = null;
+        }
 
+        sessionStorage.removeItem("wirechatToken");
+        sessionStorage.removeItem("wirechatPhone");
+        sessionStorage.removeItem("wirechatName");
+
+        authToken = "";
         myPhoneNumber = "";
         myName = "";
         currentFriend = "";
 
-
-        document.getElementById("chatSection")
-            .classList.add("hidden");
-
-
-        document.getElementById("authSection")
-            .classList.remove("hidden");
-
+        document.getElementById("chatSection").classList.add("hidden");
+        document.getElementById("authSection").classList.remove("hidden");
 
         document.getElementById("phone").value = "";
         document.getElementById("password").value = "";
         document.getElementById("confirmPassword").value = "";
         document.getElementById("name").value = "";
-
         document.getElementById("chatBox").innerHTML = "";
-
     }
-
 
     // --------------------------------------------------
     // BUTTON EVENTS
@@ -1655,15 +1663,17 @@ async function loadChatHistory() {
     (function initializeChatPage() {
         const savedPhone = sessionStorage.getItem("wirechatPhone");
         const savedName = sessionStorage.getItem("wirechatName");
+        const savedToken = sessionStorage.getItem("wirechatToken");
 
         // The chat page requires a successful login.
-        if (!savedPhone) {
+        if (!savedPhone || !savedToken) {
             window.location.replace("/");
             return;
         }
 
         myPhoneNumber = savedPhone;
         myName = savedName || "Wirechat User";
+        authToken = savedToken;
 
         // Hide registration, login, and OTP sections.
         const authSection = document.getElementById("authSection");

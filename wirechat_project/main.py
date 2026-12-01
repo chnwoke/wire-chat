@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, Column, String, Integer, ForeignKey
+from sqlalchemy import create_engine, Column, String, Integer, ForeignKey, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 load_dotenv()
@@ -38,11 +38,30 @@ RESEND_API_URL = "https://api.resend.com/emails"
 # DATABASE
 # ============================================================
 
-DATABASE_URL = "sqlite:///./wirechat_secure.db"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///./wirechat_secure.db"
+)
+
+# Support Render's PostgreSQL connection URL.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql://",
+        1
+    )
+
+# SQLite needs check_same_thread; PostgreSQL does not.
+connect_args = (
+    {"check_same_thread": False}
+    if DATABASE_URL.startswith("sqlite")
+    else {}
+)
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    connect_args=connect_args,
+    pool_pre_ping=True
 )
 
 SessionLocal = sessionmaker(
@@ -81,7 +100,6 @@ otp_storage = {}
 
 # Development session store: token -> authenticated phone number.
 # Sessions are cleared when the server restarts.
-active_sessions = {}
 
 
 
@@ -292,6 +310,34 @@ class DBMessage(Base):
     timestamp = Column(
         String,
         nullable=False
+    )
+
+
+class DBSession(Base):
+    __tablename__ = "user_sessions"
+
+    token_hash = Column(
+        String,
+        primary_key=True,
+        index=True
+    )
+
+    user_phone = Column(
+        String,
+        ForeignKey("users.phone_num"),
+        nullable=False,
+        index=True
+    )
+
+    created_at = Column(
+        DateTime,
+        nullable=False
+    )
+
+    expires_at = Column(
+        DateTime,
+        nullable=False,
+        index=True
     )
 
 
@@ -770,9 +816,21 @@ def login_account(
             detail="Incorrect password."
         )
 
-    # Issue a fresh, unpredictable session token after successful login.
+    # Issue a fresh session token and store only its SHA-256 hash.
     token = secrets.token_urlsafe(32)
-    active_sessions[token] = user.phone_num
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    now = datetime.datetime.utcnow()
+
+    session_record = DBSession(
+        token_hash=token_hash,
+        user_phone=user.phone_num,
+        created_at=now,
+        expires_at=now + datetime.timedelta(days=7)
+    )
+
+    db.add(session_record)
+    db.commit()
 
     return {
         "status": "success",
@@ -1106,21 +1164,76 @@ def get_authenticated_user(
         )
 
     token = authorization[7:].strip()
-    phone = active_sessions.get(token)
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
 
-    if not phone:
+    session_record = (
+        db.query(DBSession)
+        .filter(DBSession.token_hash == token_hash)
+        .first()
+    )
+
+    if not session_record:
         raise HTTPException(
             status_code=401,
             detail="Your session is invalid or expired. Please log in again."
         )
 
-    user = db.query(DBUser).filter(DBUser.phone_num == phone).first()
+    if session_record.expires_at <= datetime.datetime.utcnow():
+        db.delete(session_record)
+        db.commit()
+        raise HTTPException(
+            status_code=401,
+            detail="Your session has expired. Please log in again."
+        )
+
+    user = (
+        db.query(DBUser)
+        .filter(DBUser.phone_num == session_record.user_phone)
+        .first()
+    )
 
     if not user:
-        active_sessions.pop(token, None)
+        db.delete(session_record)
+        db.commit()
         raise HTTPException(status_code=401, detail="Account not found.")
 
     return user
+
+
+
+@app.post("/logout")
+def logout_account(
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db)
+):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=401,
+            detail="Please log in to log out."
+        )
+
+    token = authorization[7:].strip()
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    session_record = (
+        db.query(DBSession)
+        .filter(DBSession.token_hash == token_hash)
+        .first()
+    )
+
+    if not session_record:
+        raise HTTPException(
+            status_code=401,
+            detail="Session is invalid or already expired."
+        )
+
+    db.delete(session_record)
+    db.commit()
+
+    return {
+        "status": "success",
+        "message": "Logged out successfully."
+    }
 
 
 def profile_picture_url(user: DBUser):
@@ -1528,19 +1641,49 @@ def check_presence(
 @app.websocket("/ws/{phone_num}")
 async def websocket_endpoint(
     websocket: WebSocket,
-    phone_num: str
+    phone_num: str,
+    token: str | None = None
 ):
     db = SessionLocal()
 
     try:
+        # Authenticate the WebSocket using a persistent database session.
+        if not token:
+            await websocket.close(code=4401)
+            return
+
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+        session_record = (
+            db.query(DBSession)
+            .filter(DBSession.token_hash == token_hash)
+            .first()
+        )
+
+        if not session_record:
+            await websocket.close(code=4401)
+            return
+
+        if session_record.expires_at <= datetime.datetime.utcnow():
+            db.delete(session_record)
+            db.commit()
+            await websocket.close(code=4401)
+            return
+
+        if session_record.user_phone != phone_num:
+            await websocket.close(code=4403)
+            return
+
         user = (
             db.query(DBUser)
-            .filter(DBUser.phone_num == phone_num)
+            .filter(DBUser.phone_num == session_record.user_phone)
             .first()
         )
 
         if not user:
-            await websocket.close(code=4004)
+            db.delete(session_record)
+            db.commit()
+            await websocket.close(code=4404)
             return
 
         was_offline = await manager.connect(phone_num, websocket)
