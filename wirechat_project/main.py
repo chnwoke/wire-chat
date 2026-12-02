@@ -344,42 +344,39 @@ class DBSession(Base):
 # Create database tables
 Base.metadata.create_all(bind=engine)
 
-# Safely add new columns to existing SQLite databases.
-# Existing users, contacts, and messages are preserved.
-from sqlalchemy import text
+# Safely migrate existing SQLite databases.
+# PostgreSQL creates its tables using the current SQLAlchemy models above.
+if engine.dialect.name == "sqlite":
+    from sqlalchemy import text
 
-with engine.begin() as connection:
-    existing_columns = {
-        row[1]
-        for row in connection.execute(text("PRAGMA table_info(users)"))
-    }
+    with engine.begin() as connection:
+        existing_columns = {
+            row[1]
+            for row in connection.execute(text("PRAGMA table_info(users)"))
+        }
+        migrations = {
+            "email": "ALTER TABLE users ADD COLUMN email VARCHAR",
+            "email_verified": (
+                "ALTER TABLE users ADD COLUMN "
+                "email_verified INTEGER NOT NULL DEFAULT 0"
+            ),
+            "bio": (
+                "ALTER TABLE users ADD COLUMN "
+                "bio VARCHAR NOT NULL DEFAULT ''"
+            ),
+            "profile_picture": (
+                "ALTER TABLE users ADD COLUMN profile_picture VARCHAR"
+            ),
+        }
+        for column_name, sql in migrations.items():
+            if column_name not in existing_columns:
+                connection.execute(text(sql))
+                print(f"Database migration: added {column_name}")
 
-    migrations = {
-        "email": "ALTER TABLE users ADD COLUMN email VARCHAR",
-        "email_verified": (
-            "ALTER TABLE users ADD COLUMN "
-            "email_verified INTEGER NOT NULL DEFAULT 0"
-        ),
-        "bio": (
-            "ALTER TABLE users ADD COLUMN "
-            "bio VARCHAR NOT NULL DEFAULT ''"
-        ),
-        "profile_picture": (
-            "ALTER TABLE users ADD COLUMN profile_picture VARCHAR"
-        ),
-    }
-
-    for column_name, sql in migrations.items():
-        if column_name not in existing_columns:
-            connection.execute(text(sql))
-            print(f"Database migration: added {column_name}")
-
-    connection.execute(text(
-        "CREATE UNIQUE INDEX IF NOT EXISTS "
-        "ix_users_email_unique ON users(email)"
-    ))
-
-
+        connection.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS "
+            "ix_users_email_unique ON users(email)"
+        ))
 # ============================================================
 # DATABASE CONNECTION
 # ============================================================
